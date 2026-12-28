@@ -215,11 +215,13 @@ function! s:AnsiHighlight(output_file, line_numbers, pipeline_dir)
         exe "norm! " . lnum . "G$"
 
         let line = getline(lnum)
+        " Vim's cursor stops on the first byte of the last character.
+        let line_len = strlen(line)
         let cnum = 1
 
-        while cnum <=# col('.')
+        while cnum <=# line_len
             " skip ansi codes in the file
-            if cnum <=# col('.') - 1 && line[cnum-1] ==# "\e" && line[cnum] ==# '['
+            if cnum < line_len && line[cnum-1] ==# "\e" && line[cnum] ==# '['
                 let cnum += 2
                 while match(line[cnum-1], '[A-Za-z]') ==# -1
                     let cnum += 1
